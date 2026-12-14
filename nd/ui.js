@@ -1393,6 +1393,7 @@ window.TZ_BODY="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-h
       '<p class="scr-note">' + X.counts.slice(3).map(function (c) { return esc(c[0]) + ': <b>' + num(c[1]) + '</b>'; }).join(' · ') + '</p>' +
       '<div class="sform-f"><button type="button" class="btn btn-k" data-scr="' + (live ? 'sync' : 'demo:הנתונים סונכרנו (הדגמה)') + '">' + 'סנכרון עכשיו' + g('chev2') + '</button>' +
       '<button type="button" class="btn btn-o" data-scr="' + (live ? 'bk-export' : 'demo:קובץ הגיבוי מוכן להורדה (הדגמה)') + '">ייצוא גיבוי</button>' +
+      '<button type="button" class="btn btn-o" data-scr="' + (live ? 'bk-yearly' : 'demo:קובץ הסיכום מוכן להורדה (הדגמה)') + '">סיכום בחורים לפי שנים</button>' +
       '<button type="button" class="btn btn-o" data-scr="' + (live ? 'bk-import' : 'demo:ייבוא גיבוי זמין למנהל בלבד (הדגמה)') + '">ייבוא גיבוי</button></div></div>';
   }
   function setUsers() {
@@ -1788,6 +1789,7 @@ window.TZ_BODY="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-h
       // הגדרות
       if (a === 'cat-del') { hdo('removeCategory', D.settingsX.categories[+v]); return; }
       if (a === 'bk-export') { hdo('exportBackup'); return; }
+      if (a === 'bk-yearly') { hdo('exportYearlySummary'); return; }
       if (a === 'bk-import') { hdo('importBackup'); return; }
       if (a === 'perm-save') { hu = D.settingsX.users[+v]; if (hu) hdo('saveUserPerms', hu.id, [0, 1, 2, 3, 4].map(function (pi) { var c = $('input[data-scrtog="perm:' + v + ':' + pi + '"]', id('scr')); return !!(c && c.checked); })); return; }
       if (a === 'psum-save') {

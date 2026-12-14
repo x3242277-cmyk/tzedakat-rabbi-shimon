@@ -256,6 +256,13 @@
       return _.run(function () { window.exportFullBackup(); });
     }),
 
+    // סיכום בחורים לפי שנים: קובץ CSV עם הסכום שכל בחור אסף בכל שנה
+    exportYearlySummary: guard(function () {
+      if (!isAdmin()) return no('רק מנהל יכול לייצא את הסיכום');
+      if (!fn('exportMembersYearlySummary')) return no(MSG_NA);
+      return _.run(function () { window.exportMembersYearlySummary(); });
+    }),
+
     // ייבוא גיבוי: פותח את בחירת הקובץ של המסך הישן. ההמשך (בדיקת הקובץ, חלון האישור, ההעלאה והרענון) הוא של המנוע.
     // אפשר גם להעביר קובץ שכבר נבחר.
     importBackup: guard(function (file) {

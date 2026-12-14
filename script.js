@@ -1743,6 +1743,8 @@ function bindSettings() {
   if (syncBtn) syncBtn.addEventListener("click", () => syncNow());
   const exportBtn = document.getElementById("btn-export-backup");
   if (exportBtn) exportBtn.addEventListener("click", () => exportFullBackup());
+  const yearlyBtn = document.getElementById("btn-export-yearly-summary");
+  if (yearlyBtn) yearlyBtn.addEventListener("click", () => exportMembersYearlySummary());
   const importBtn = document.getElementById("btn-import-backup");
   const importFile = document.getElementById("import-backup-file");
   if (importBtn && importFile) {
@@ -2333,6 +2335,61 @@ window.exportFullBackup = function() {
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
   showToast("קובץ הגיבוי ירד");
+};
+
+// ייצוא סיכום: כמה כל בחור אסף בכל שנה (קובץ CSV שנפתח באקסל)
+window.exportMembersYearlySummary = function() {
+  const members = state.members || [];
+  const donations = state.donations || [];
+  const totals = {}; // memberId -> { year -> sum }
+  const yearsSet = new Set();
+  donations.forEach(d => {
+    const amount = Number(d.amount) || 0;
+    if (!amount) return;
+    const mid = String(d.memberId == null ? "" : d.memberId).trim();
+    const y = String(d.year || "ללא שנה").trim() || "ללא שנה";
+    yearsSet.add(y);
+    if (!totals[mid]) totals[mid] = {};
+    totals[mid][y] = (totals[mid][y] || 0) + amount;
+  });
+  const order = (y) => { const i = HEBREW_YEARS_ORDER.indexOf(y); return i === -1 ? 9999 : i; };
+  const years = [...yearsSet].sort((a, b) => order(a) - order(b) || a.localeCompare(b, "he"));
+
+  const rows = members.map(m => ({
+    id: String(m.id == null ? "" : m.id).trim(),
+    lastName: m.lastName || "", firstName: m.firstName || "",
+    yeshiva: m.yeshivaType || "", shiur: m.shiur || ""
+  }));
+  // הפקדות של בחורים שכבר לא ברשימה - לפי השם שנשמר בהפקדה
+  const known = new Set(rows.map(r => r.id));
+  Object.keys(totals).forEach(mid => {
+    if (known.has(mid)) return;
+    const d = donations.find(x => String(x.memberId == null ? "" : x.memberId).trim() === mid);
+    rows.push({ id: mid, lastName: (d && d.memberNameSnapshot) || "(בחור שנמחק)", firstName: "", yeshiva: "", shiur: "" });
+  });
+  rows.sort((a, b) => a.lastName.localeCompare(b.lastName, "he") || a.firstName.localeCompare(b.firstName, "he"));
+
+  const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const header = ["מספר", "שם משפחה", "שם פרטי", "ישיבה", "שיעור", ...years, "סה\"כ"];
+  const colTotals = years.map(() => 0);
+  let grand = 0;
+  const lines = [header.map(q).join(",")];
+  rows.forEach(r => {
+    const t = totals[r.id] || {};
+    let sum = 0;
+    const cells = years.map((y, i) => { const v = t[y] || 0; sum += v; colTotals[i] += v; return v; });
+    grand += sum;
+    lines.push([r.id, r.lastName, r.firstName, r.yeshiva, r.shiur].map(q).concat(cells, [sum]).join(","));
+  });
+  lines.push([q(""), q("סה\"כ"), q(""), q(""), q("")].concat(colTotals, [grand]).join(","));
+
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `סיכום_איסוף_לפי_שנים_${getTodayIsoDate()}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("קובץ הסיכום ירד");
 };
 
 window.importFullBackup = function(file) {
