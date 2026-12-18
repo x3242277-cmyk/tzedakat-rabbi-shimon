@@ -227,10 +227,6 @@
   .upl{align-self:flex-start;margin-top:8px}
   .paid-only.is-off,.pay-only.is-off,.chg-only.is-off{display:none}
   .fsheet > .sheet-s{flex:1;min-height:0}
-  .route{margin-top:20px;gap:10px}
-  .route li{grid-template-columns:44px minmax(0,1fr);font-size:14.5px;color:var(--ink-2)}
-  .route li b{font-size:17px;color:var(--ink)}
-  .route .dsc{width:44px;height:44px;font-size:17px}
   a.btn{text-decoration:none}
   .sheet-f a.btn .g{width:20px;height:20px}
 
@@ -307,7 +303,6 @@
   .pm-st{stroke:#fff;stroke-width:15;stroke-linecap:round}
   .pm-sn{font-size:12px;font-weight:800;fill:var(--ink-2);paint-order:stroke;stroke:var(--y-mist);stroke-width:4px}
   .pm-route{fill:none;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:2400;animation:tzb1-draw 1.5s var(--out) backwards;animation-delay:calc(var(--i)*120ms)}
-  .pm-route.is-ghost{stroke-width:2;stroke-dasharray:3 7;opacity:.55;animation:none}
   .pm-pin{cursor:default;outline:none}
   .pm-pin circle{stroke-width:2}
   .pm-pin text{font-size:11.5px;font-weight:900}
@@ -317,7 +312,6 @@
   .pm-leg{margin-top:14px;font-size:13px}
   .pm-leg i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:var(--y)}
   .pm-leg .pl-win{background:none;border:1.5px dashed var(--ink)}
-  .pm-leg .pl-ghost{width:22px;height:0;border:0;border-top:2px dashed var(--mute);border-radius:0}
 
   /* הנורה: נמצא מסלול קצר יותר */
   .bulb{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap;width:100%;padding:14px 22px 14px 18px;padding-inline:18px 22px;border-radius:99px;background:var(--grad);box-shadow:var(--sh-2);text-align:start;animation:tzb1-pop .6s var(--spring) .35s backwards;transition:transform .35s var(--spring)}
@@ -500,7 +494,6 @@
 
 /* ---------- הדבקת רשימה מאקסל ---------- */
 .tz-b1 .sh .sh-btn{margin-inline-start:auto}
-.tz-b1 .fs-gimport textarea{width:100%;min-height:150px;font:500 14px/1.5 var(--ff);direction:rtl;white-space:pre;overflow:auto;resize:vertical;border:0;background:none;color:inherit;padding:8px 2px}
 .tz-b1 .gi-sum{margin:0 0 8px;font-size:14.5px}
 .tz-b1 .gi-sum.is-bad{color:var(--bad-ink);font-weight:700}
 .tz-b1 .gi-tb{display:grid;gap:2px;font-size:14px}

@@ -106,13 +106,14 @@
     return { json, contentRange: r.headers.get("content-range") };
   }
 
-  // PostgREST מגביל כברירת מחדל ל-1000 שורות לבקשה - דוגמים בעמודים עד שמתקבל הכל
+  // PostgREST מגביל כברירת מחדל ל-1000 שורות לבקשה - דוגמים בעמודים עד שמתקבל הכל.
+  // בלי סדר קבוע בין העמודים, שורה יכולה להיווצר פעמיים או להיעלם (וסכומים לא יתאימו), ולכן ממיינים לפי id.
   async function selectAll(table, query) {
     const PAGE = 1000;
     let offset = 0;
     const all = [];
-    while (true) {
-      const { json, contentRange } = await request("GET", `${table}?select=*${query ? "&" + query : ""}`, {
+    for (;;) {
+      const { json, contentRange } = await request("GET", `${table}?select=*&order=id.asc${query ? "&" + query : ""}`, {
         range: `${offset}-${offset + PAGE - 1}`,
       });
       const rows = json || [];

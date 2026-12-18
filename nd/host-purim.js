@@ -26,7 +26,6 @@
   /* ---------- כלי עזר ---------- */
   function fail(msg) { return { ok: false, error: msg || GENERIC }; }
   function log(e) { try { console.error('nd host-purim', e); } catch (e2) {} }
-  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function each(list, f) { Array.prototype.forEach.call(list || [], f); }
   function arr(v) { return Array.isArray(v) ? v : []; }
   function num(v) { v = Number(v); return isFinite(v) ? v : 0; }

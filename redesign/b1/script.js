@@ -550,20 +550,6 @@
       '<span class="coin' + (m.debt ? ' r' : '') + '" style="--i:1"><i>חוב עבר (קנס)</i><b>' + nis(m.debt) + '</b>' + (m.waiverPct > 0 ? '<i class="wv-n">זיכוי ' + m.waiverPct + '% מהקנס</i>' : '') + '</span><span class="op">=</span>' +
       '<span class="coin y" style="--i:2"><i>סה״כ נדרש</i><b>' + nis(m.required) + '</b></span><span class="op">›</span>' +
       '<span class="coin k" style="--i:3"><i>פער</i><b>' + nis(m.gap) + '</b></span>';
-    var why = '';
-    var waived = m.waiverPct > 0 ? ' מתוך קנס של ' + nis(m.penaltyRaw) + ' ניתן זיכוי של ' + m.waiverPct + '% (' + nis(m.debtRaw - m.debt) + ').' : '';
-    if (m.debt > 0) {
-      why = '<p class="why"><b>למה נדרש ' + nis(m.required) + '?</b> יעד בסיס ' + nis(m.base) + ' + קנס ' + nis(m.debt) + ' = נדרש ' + nis(m.required) + '. הקנס הוא מה שחסר ליעד בשנים קודמות, כפול (בישי״ג ג׳ בלי הכפלה). הוא נקבע פעם אחת ואינו מוכפל שוב.' + waived + '</p>';
-    } else if (m.waiverPct > 0) {
-      why = '<p class="why"><b>ניתן זיכוי על הקנס.</b>' + waived + '</p>';
-    } else if (!m.hasTarget) {
-      why = '<p class="why"><b>ללא יעד שנתי.</b> ' + (m.type === 'חיידר' ? 'בחיידר עדיין לא בגיל הזכאות.' : m.type === 'קיבוץ' ? 'בקיבוץ הזכאות נשמרת למי שאין לו חוב עבר.' : m.married ? 'נשוי, אינו משתתף בקמפיין.' : 'לא הוגדר לו יעד לשנה הזאת.') + '</p>';
-    } else if (m.gap === 0) {
-      why = '<p class="why"><b>עמד ביעד.</b> נאסף ' + nis(m.collected) + ' מתוך ' + nis(m.required) + ', והוא זכאי למענק חתן.</p>';
-    } else {
-      var dblNow = m.type === 'ישי״ק' || (m.type === 'ישי״ג' && /^[אב]/.test(m.shiur || ''));
-      why = '<p class="why"><b>עוד ' + nis(m.gap) + ' ליעד.</b> ' + (dblNow ? 'מה שיחסר ליעד השנה יעבור לשנה הבאה כפול: החלק שלו והתוספת של הארגון שהפסיד.' : 'מה שיחסר ליעד השנה יעבור לשנה הבאה כמו שהוא, בלי הכפלה (בשנה הזאת אין תוספת מהארגון).') + '</p>';
-    }
     // הפקדות: של השנה מוצגות פתוחות; של שנים קודמות מאחורי "הפקדות משנים קודמות"
     var yKey = function (y) { return String(y || '').replace(/["'״׳]/g, ''); }, thisY = yKey(m.debtYear || S.year);
     function depList(list) {
@@ -591,7 +577,6 @@
       '<span class="stm-btns"><button type="button" class="rbtn" data-act="stm-print" data-mid="' + m.id + '" aria-label="הדפסת דף החשבון" data-tip="הדפסה">' + g('print') + '</button>' +
       '<button type="button" class="rbtn" data-act="stm-mail" data-mid="' + m.id + '" aria-label="שליחת דף החשבון במייל" data-tip="שליחה במייל">' + g('mail') + '</button></span></div>'
       : '';
-    var stmBtn = hh ? '<button type="button" class="stm-open" data-act="stm-toggle" aria-expanded="false" aria-controls="' + P + 'stm-panel">' + g('list') + '<span>פירוט שנים קודמות</span>' + g('down') + '</button>' : '';
     // קופסה מצומצמת: הכותרת היא כפתור שפותח וסוגר (חץ להרחבה)
     function fold(title, aside, inner) {
       return '<details class="m-box fold"><summary><h4>' + title + '</h4>' + (aside ? '<span class="fold-a">' + aside + '</span>' : '') + '<span class="fold-c" aria-hidden="true">' + g('down') + '</span></summary><div class="fold-b">' + inner + '</div></details>';
@@ -935,12 +920,6 @@
     else if (a === 'wv-pick') { var wi = id('wv-pct'); if (wi) wi.value = el.getAttribute('data-p'); wvPreview(); }
     else if (a === 'wv-save') { var wp = wvVal(); if (!wp) { toast('צריך לבחור כמה אחוז מהקנס לזכות', 'close'); return; } saveWaiver(byId(el.getAttribute('data-mid')), wp); }
     else if (a === 'wv-clear') saveWaiver(byId(el.getAttribute('data-mid')), 0);
-    else if (a === 'stm-toggle') {
-      var pn = id('stm-panel'), open = pn && pn.hidden;
-      if (!pn) return;
-      pn.hidden = !open; el.setAttribute('aria-expanded', open ? 'true' : 'false'); el.classList.toggle('is-open', open);
-      if (open) later(function () { try { pn.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); } catch (e) { pn.scrollIntoView(); } }, 30);
-    }
     else if (a === 'stm-print') printStatement(byId(el.getAttribute('data-mid')));
     else if (a === 'stm-mail') mailStatement(byId(el.getAttribute('data-mid')));
     else if (a === 'classic') { closeAll(); HOST().classic(S.view === 'soon' ? S.soon : S.view, S.soon === 'settings' ? SC.settings.tab : null); }

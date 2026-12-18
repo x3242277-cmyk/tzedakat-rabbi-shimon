@@ -24,7 +24,7 @@
     { name: 'gift2-name', threshold: 'target-shay', enabled: 'gift2-enabled', image: 'gift2-image' }
   ];
   var PERM_ORDER = ['canEdit', 'canViewIncome', 'canViewExpenses', 'canViewGrants', 'canViewHistory'];   // הסדר של settingsX.perms
-  var HEALTH_KEYS = ['type', 'yeshiva', 'phone', 'dupes'];
+  var HEALTH_KEYS = ['type', 'yeshiva', 'phone', 'dupes', 'orphans'];
 
   function no(msg) { return { ok: false, error: msg }; }
   function str(v) { return v == null ? '' : String(v); }

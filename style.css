@@ -409,8 +409,6 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; outl
 
 /* כפתור אייקון בלבד */
 .header-icon-btn, .dashboard-session-btn, .btn-icon { width: var(--control-height); padding: 0; }
-.header-icon-btn--danger { color: var(--danger); }
-.header-icon-btn--danger:hover { background: var(--danger-soft); border-color: var(--danger); }
 .members-toolbar-btn.is-save { border-color: var(--success); background: var(--success-soft); color: var(--success); }
 
 /* כפתור רפאים: אייקון קטן בתוך שורה */
@@ -473,13 +471,10 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; outl
 .metric-card:hover { border-color: var(--border-strong); }
 .metric-label { font-size: var(--fs-xs); color: var(--text-secondary); font-weight: var(--fw-semibold); margin-bottom: var(--space-2); }
 .metric-value { font-size: var(--fs-2xl); font-weight: var(--fw-bold); color: var(--text-main); letter-spacing: -0.5px; line-height: 1.1; margin-bottom: var(--space-2); }
-.metric-value.metric-danger { color: var(--danger); }
 .metric-hint { font-size: var(--fs-xs); color: var(--text-muted); }
 .metrics-row-4 { grid-template-columns: repeat(4, 1fr); }
 .metric-card.no-click { cursor: default; }
 .metric-card.no-click:hover { border-color: var(--border-color); }
-.metric-card-accent { background: var(--surface-light); border-color: var(--border-strong); }
-.metric-card-accent .metric-value, .metric-card-accent .metric-label, .metric-card-accent .metric-hint { color: var(--text-main); }
 #members-table-body td:first-child { font-weight: var(--fw-regular); }
 .missing-star { color: var(--danger); font-weight: var(--fw-bold); margin-right: var(--space-1); font-size: var(--fs-md); }
 .members-editing tbody tr { cursor: default; }
@@ -487,20 +482,6 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; outl
 .members-editing td[data-field]:focus { outline: none; box-shadow: inset 0 0 0 2px var(--gold-main); }
 .members-toolbar-btn.is-save { border-color: var(--success); background: var(--success-soft); color: var(--success); }
 .exp-year-bar { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
-.exp-cat-row { background: var(--surface-light); cursor: pointer; }
-.exp-cat-row:hover { background: var(--surface-light); }
-.exp-cat-row td { font-weight: var(--fw-bold); color: var(--text-main); }
-.exp-cat-row td:first-child { display: flex; align-items: center; gap: var(--space-1); }
-.exp-cat-caret { font-size: var(--fs-lg); transition: transform 0.15s; }
-.exp-cat-row.collapsed .exp-cat-caret { transform: rotate(-90deg); }
-.exp-cat-total { color: var(--text-main); }
-.exp-sub-row td { background: var(--surface); }
-.exp-sub-name { padding-right: var(--space-8); color: var(--text-secondary); position: relative; }
-.exp-sub-name::before { content: "↳"; position: absolute; right: 16px; color: var(--text-muted); }
-.exp-sub-amount { color: var(--text-secondary); }
-.exp-grand-row td { background: var(--text-main); color: var(--text-on-dark); font-size: var(--fs-sm); }
-.exp-grand-row td strong { color: var(--text-on-dark); }
-.data-table .exp-grand-row:hover td { background: var(--text-main); }
 .exp-charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
 @media (max-width: 920px) { .metrics-row-4 { grid-template-columns: 1fr 1fr; } .exp-charts-row { grid-template-columns: 1fr; } }
 
@@ -814,18 +795,6 @@ button.dashboard-segment-item:hover {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.dashboard-empty {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-light);
-  color: var(--text-secondary);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-}
-
 .dashboard-month-bars {
   min-height: 250px;
   padding-top: var(--space-05);
@@ -1070,27 +1039,17 @@ button.dashboard-segment-item:hover {
   gap: var(--space-3);
   align-items: start;
 }
-.grants-payments-grid {
-  display: grid;
-  grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.28fr);
-  gap: var(--space-3);
-  align-items: start;
-}
 #grants-screen .card-panel {
   padding: var(--space-3) var(--space-3);
   margin-bottom: var(--space-3);
 }
 .grants-recipients-table { max-height: 42vh; }
-.grants-actual-payments-table { max-height: 42vh; }
-.grants-products-table { max-height: 52vh; }
-.grants-package-panel,
-.grants-products-panel { min-width: 0; }
+.grants-package-panel { min-width: 0; }
 #grants-screen .grants-archive-panel-head {
   margin-bottom: var(--space-2);
 }
 #grants-screen .grants-archive-panel-head .page-title.small,
-#grants-screen .grants-package-panel .page-title.small,
-#grants-screen .grants-products-panel .page-title.small {
+#grants-screen .grants-package-panel .page-title.small {
   font-size: var(--fs-md);
 }
 #grants-screen .settings-card-sub {
@@ -1102,9 +1061,6 @@ button.dashboard-segment-item:hover {
   padding: var(--space-1) var(--space-2);
   font-size: var(--fs-xs);
 }
-
-.grants-archive-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-4); align-items: start; }
-.grants-archive-side { display: flex; flex-direction: column; gap: var(--space-4); }
 .grants-archive-panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
 .grants-archive-note {
   display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-3);
@@ -1226,29 +1182,6 @@ button.dashboard-segment-item:hover {
 .grants-pkg-add-row-btn:hover { border-color: var(--border-strong); color: var(--text-main); background: var(--surface-light); }
 .grants-pkg-add-group-btn { margin-top: 0; padding: var(--space-3); font-size: var(--fs-xs); break-inside: avoid; }
 
-.grants-payment-add-form {
-  display: grid;
-  grid-template-columns: 1.2fr 0.9fr 1.4fr 0.9fr 0.8fr auto;
-  gap: var(--space-2);
-  align-items: center;
-  margin-bottom: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-light);
-}
-.grants-payment-add-form .ui-input {
-  min-height: 34px;
-  padding: var(--space-2) var(--space-3);
-  margin: 0;
-  font-size: var(--fs-xs);
-}
-.grants-payment-add-form .btn {
-  min-height: 34px;
-  padding: var(--space-2) var(--space-3);
-  white-space: nowrap;
-}
-
 .grants-archive-head-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 
 /* ===== תשלומים לחנויות לפי מחצית ===== */
@@ -1311,11 +1244,8 @@ button.dashboard-segment-item:hover {
   .grants-giving-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
-  .grants-giving-grid,
-  .grants-payments-grid { grid-template-columns: minmax(0, 1fr); }
+  .grants-giving-grid { grid-template-columns: minmax(0, 1fr); }
   #grants-screen #grants-archive-package { column-count: 1; }
-  .grants-payment-add-form { grid-template-columns: 1fr 1fr; }
-  .grants-archive-grid { grid-template-columns: 1fr; }
   .grants-archive-stats { grid-template-columns: 1fr; }
   .grants-archive-add-form { grid-template-columns: 1fr 1fr; }
 }
@@ -1393,7 +1323,6 @@ button.dashboard-segment-item:hover {
 .health-row .health-text { flex: 1; }
 .health-row .health-title { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-main); }
 .health-row .health-count { font-size: var(--fs-xl); font-weight: var(--fw-bold); color: var(--text-main); min-width: 36px; text-align: center; }
-.health-row .health-fix { font-size: var(--fs-xs); padding: var(--space-1) var(--space-3); }
 .health-row.clickable { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
 .health-row.clickable:hover { border-color: var(--border-strong); background: var(--surface-light); }
 .health-row .health-arrow { color: var(--text-muted); font-size: var(--icon-md); }
@@ -1416,19 +1345,12 @@ button.dashboard-segment-item:hover {
 .backup-sync-status { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--surface-light); border-radius: var(--radius-md); margin-left: auto; }
 @media (max-width: 720px) { .record-counts { grid-template-columns: 1fr 1fr; } .backup-sync-status { margin-left: 0; width: 100%; } }
 
-.dashboard-body { display: grid; gap: var(--space-4); }
-
 /* --------------------------------------------------------------------------
    8. פעולות מהירות — רשימה נקייה
    -------------------------------------------------------------------------- */
-.section-title-inline {
-  margin-bottom: var(--space-3); color: var(--text-secondary);
-  font-size: var(--fs-xs); letter-spacing: 0.6px; text-transform: uppercase; font-weight: var(--fw-bold);
-}
 .drill-down-card { cursor: pointer; }
 
 /* שמירת תאימות לאלמנטים שנשתמשים בחלקים אחרים */
-.finance-card-value { font-feature-settings: "tnum" 1, "lnum" 1; font-variant-numeric: tabular-nums lining-nums; }
 
 /* --------------------------------------------------------------------------
    10. טפסים, סרגלי כלים וסינונים
@@ -1465,7 +1387,6 @@ button.dashboard-segment-item:hover {
 }
 .filter-group { display: flex; flex-direction: column; min-width: 130px; }
 .filter-group label { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-secondary); margin-bottom: var(--space-1); letter-spacing: 0.2px; }
-.checkbox-group { flex-direction: row; align-items: center; }
 .toolbar-actions { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
 
 input[type="checkbox"], input[type="radio"] { accent-color: var(--text-main); cursor: pointer; }
@@ -1500,7 +1421,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-main); cu
 .data-table th:first-child { z-index: 4; }
 
 .data-table td[data-field="הערות"], .data-table td[data-field="כתובת"] { min-width: 200px; white-space: normal; }
-.data-table td.amount-cell, .data-table td.phone-cell { direction: ltr; text-align: right; font-size: var(--fs-sm); }
+.data-table td.amount-cell { direction: ltr; text-align: right; font-size: var(--fs-sm); }
 
 .sortable-header { cursor: pointer; transition: background 0.18s, color 0.18s; user-select: none; position: relative; padding-left: var(--space-6); }
 .sortable-header:hover { background: var(--surface-light); color: var(--text-main); }
@@ -1519,8 +1440,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-main); cu
 .data-table tbody tr:hover td:first-child { background-color: var(--row-hover); }
 .data-table.compact-view td, .data-table.compact-view th { padding: var(--space-2) var(--space-3); font-size: var(--fs-sm); }
 tr.hidden { display: none !important; }
-
-.data-table td.empty-cell { text-align: center; color: var(--text-secondary); padding: var(--space-12); }
 .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--space-12) var(--space-5); color: var(--text-secondary); }
 .empty-state .material-icons-regular { font-size: var(--icon-xl); opacity: 0.25; margin-bottom: var(--space-3); color: var(--text-secondary); }
 .empty-state p { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
@@ -1685,11 +1604,6 @@ tr.hidden { display: none !important; }
 
 .dashboard-drill-open-member:hover {
   background: var(--surface-light);
-}
-
-.dashboard-drill-empty {
-  justify-content: center;
-  min-height: 170px;
 }
 
 @media (max-width: 720px) {
@@ -1925,41 +1839,10 @@ td[contenteditable="true"]:focus { background: var(--surface) !important; box-sh
 }
 
 /* גוף: 2 עמודות */
-.takanon-body-grid {
-  display: grid;
-  grid-template-columns: 55% 1fr;
-  gap: var(--space-3);
-  align-items: start;
-}
 
 /* כרטיסיית עמודה */
-.takanon-col-card {
-  background: var(--surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-}
-.takanon-col-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  color: var(--text-main);
-  margin-bottom: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border-color);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.takanon-col-title .material-icons-regular { font-size: var(--icon-sm); }
 
 /* רשת 2×2 של שלבים */
-.takanon-types-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-}
 .takanon-type-card {
   background: linear-gradient(160deg, var(--surface-light) 0%, var(--surface) 100%);
   border: 1.5px solid var(--border-strong);
@@ -1971,12 +1854,6 @@ td[contenteditable="true"]:focus { background: var(--surface) !important; box-sh
 .takanon-type-card:hover {
 }
 .takanon-type-inactive { border-color: var(--border-color); }
-.takanon-type-avatar {
-  width: 52px;
-  height: 58px;
-  margin: 0 auto var(--space-2);
-  display: block;
-}
 .takanon-type-name {
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
@@ -1996,30 +1873,10 @@ td[contenteditable="true"]:focus { background: var(--surface) !important; box-sh
 }
 
 /* מתנות */
-.takanon-gift-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  background: var(--surface-light);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-color);
-  margin-bottom: var(--space-2);
-}
-.takanon-gift-card:last-of-type { margin-bottom: 0; }
-.takanon-gift-emoji { font-size: var(--fs-lg); flex-shrink: 0; line-height: 1.3; }
-.takanon-gift-name { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--text-main); }
-.takanon-gift-desc { font-size: var(--fs-xs); color: var(--text-secondary); margin-top: var(--space-05); line-height: 1.5; }
 
 /* מפריד */
-.takanon-lookup-divider {
-  border: none;
-  border-top: 1px solid var(--border-color);
-  margin: var(--space-4) 0;
-}
 
 /* חיפוש */
-.takanon-lookup-label { font-size: var(--fs-xs); color: var(--text-muted); margin-bottom: var(--space-2); }
 .takanon-lookup-box { position: relative; }
 .takanon-search-dropdown {
   position: absolute;
@@ -2062,9 +1919,6 @@ td[contenteditable="true"]:focus { background: var(--surface) !important; box-sh
 .takanon-mc-meta { font-size: var(--fs-xs); color: var(--text-secondary); margin-top: 1px; }
 .takanon-mc-year { font-size: var(--fs-xs); color: var(--text-main); font-weight: var(--fw-bold); margin: var(--space-2) 0 var(--space-3); }
 .takanon-mc-progress { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
-.takanon-pb-wrap { flex: 1; height: 7px; background: var(--border-color); border-radius: var(--radius-lg); overflow: hidden; }
-.takanon-pb-fill { height: 100%; border-radius: var(--radius-lg); transition: width 0.4s ease; }
-.takanon-pb-pct { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-secondary); min-width: 30px; text-align: left; }
 .takanon-mc-amounts {
   display: flex;
   background: var(--surface);
@@ -2078,9 +1932,6 @@ td[contenteditable="true"]:focus { background: var(--surface) !important; box-sh
 .takanon-mc-val { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--text-main); font-family: 'Heebo', sans-serif; }
 .takanon-mc-lbl { font-size: var(--fs-xs); color: var(--text-muted); margin-top: var(--space-05); }
 .takanon-badges-row { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.takanon-badge { padding: var(--space-1) var(--space-3); border-radius: var(--radius-lg); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
-.takanon-badge-green { background: var(--success-soft); color: var(--success-strong); }
-.takanon-badge-gray { background: var(--surface-sunken); color: var(--text-secondary); }
 
 /* כללים נוספים — רצועה מלאה תחתית */
 .takanon-section {
@@ -2340,10 +2191,8 @@ button.dashboard-kpi-card:hover, .metric-card:hover { border-color: var(--text-m
   font-size: var(--fs-xl); font-weight: var(--fw-bold); color: var(--text-main); line-height: 1.2; letter-spacing: 0; margin: 0;
 }
 .dashboard-kpi-value.key-figure, .metric-value.key-figure, .grants-archive-stat-value.key-figure { color: var(--gold-dark); }
-.metric-value.metric-danger { color: var(--danger); }
 .metric-value--text { font-size: var(--fs-lg); }
 .metric-hint { font-size: var(--fs-xs); color: var(--text-muted); margin-top: var(--space-1); }
-.metric-card-accent { background: var(--surface); border-color: var(--border-color); }
 .dashboard-progress-track, .dashboard-segment-meter { height: 6px; background: var(--surface-sunken); border-radius: var(--radius-lg); }
 #dashboard-yearly-progress-bar, .dashboard-segment-meter > div { background: var(--success); }
 
@@ -2358,7 +2207,6 @@ button.dashboard-attention-item:hover, button.dashboard-segment-item:hover { bac
 .dashboard-item-title { font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .dashboard-item-sub { font-size: var(--fs-xs); font-weight: var(--fw-regular); }
 .dashboard-item-value { font-size: var(--fs-sm); font-weight: var(--fw-bold); }
-.dashboard-empty { font-weight: var(--fw-regular); border-radius: var(--radius-sm); }
 .dashboard-action-grid { gap: var(--space-2); }
 .dashboard-action-btn {
   min-height: 0; flex-direction: row; justify-content: flex-start; gap: var(--space-3);
@@ -2385,8 +2233,7 @@ button.dashboard-attention-item:hover, button.dashboard-segment-item:hover { bac
 textarea.ui-input { resize: vertical; min-height: 110px; line-height: 1.7; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--text-main); }
 .radio-row { display: flex; gap: var(--space-5); margin-top: var(--space-2); }
-.radio-row label, .check-label { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; color: var(--text-main); font-size: var(--fs-sm); margin: 0; }
-.form-grid--1 { grid-template-columns: 1fr; }
+.radio-row label { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; color: var(--text-main); font-size: var(--fs-sm); margin: 0; }
 .form-grid--2 { grid-template-columns: 1fr 1fr; }
 .span-all { grid-column: 1 / -1; }
 .form-actions-row { margin-top: var(--space-5); gap: var(--space-2); }
@@ -2416,7 +2263,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-main); }
 .data-table th:first-child, .data-table td:first-child { box-shadow: none; font-weight: var(--fw-medium); }
 .data-table tbody tr:nth-child(even), .data-table tbody tr:nth-child(even) td:first-child { background-color: var(--surface); }
 .data-table tbody tr:hover, .data-table tbody tr:hover td:first-child, .data-table tbody tr.clickable-row:hover td { background-color: var(--row-hover); }
-.data-table td.amount-cell, .data-table td.phone-cell, .amount-cell { direction: ltr; text-align: right; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-main); }
+.data-table td.amount-cell, .amount-cell { direction: ltr; text-align: right; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-main); }
 .amount-pos { color: var(--success); }
 .amount-neg { color: var(--danger); }
 .cell-muted { color: var(--text-secondary); }
@@ -2447,7 +2294,6 @@ td[contenteditable="true"]:focus { box-shadow: inset 0 0 0 2px var(--text-main);
 .empty-state-title, .empty-state p { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--text-main); }
 .empty-state-text { font-size: var(--fs-sm); color: var(--text-secondary); max-width: 420px; }
 .empty-state .btn { margin-top: var(--space-2); }
-.empty-cell { padding: var(--space-6); font-size: var(--fs-sm); color: var(--text-secondary); }
 
 /* ---------- חלונות קופצים ---------- */
 .modal-overlay { background: rgba(var(--ink-rgb), 0.5); backdrop-filter: none; -webkit-backdrop-filter: none; padding: var(--space-5); }
@@ -2636,7 +2482,7 @@ td[contenteditable="true"]:focus { box-shadow: inset 0 0 0 2px var(--text-main);
 .takanon-hero-title { font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--text-on-dark); }
 .takanon-hero-sub { font-size: var(--fs-xs); color: rgba(var(--white-rgb), 0.7); }
 .takanon-hero-year { font-size: var(--fs-lg); font-weight: var(--fw-semibold); color: var(--text-on-dark); }
-.takanon-section-label, .takanon-section-title, .takanon-col-title { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-main); text-transform: none; letter-spacing: 0; }
+.takanon-section-label, .takanon-section-title { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-main); text-transform: none; letter-spacing: 0; }
 .takanon-section-label .material-icons-regular, .takanon-section-title .material-icons-regular { color: var(--text-secondary); font-size: var(--icon-md); }
 .takanon-type-card { background: var(--surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: var(--space-4); text-align: right; }
 .takanon-type-card:hover { box-shadow: none; }
@@ -2656,11 +2502,6 @@ td[contenteditable="true"]:focus { box-shadow: inset 0 0 0 2px var(--text-main);
 .takanon-mc-val { font-size: var(--fs-md); font-weight: var(--fw-semibold); }
 .takanon-mc-val.is-success { color: var(--success); }
 .takanon-mc-val.is-danger { color: var(--danger); }
-.takanon-badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-05) var(--space-2); border-radius: var(--radius-lg); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
-.takanon-badge .material-icons-regular { font-size: var(--icon-sm); }
-.takanon-badge-green { background: var(--success-soft); color: var(--success-strong); }
-.takanon-pb-fill { background: var(--text-main); }
-.takanon-pb-fill.is-done { background: var(--success); }
 .takanon-search-dropdown { display: none; }
 .takanon-search-dropdown.is-open { display: block; }
 .takanon-member-card { display: none; }
@@ -2797,7 +2638,7 @@ label.target-edit-name { display: block; }
   .ui-input, .ui-select, .dashboard-year-select, .target-edit-input { font-size: var(--fs-md); min-height: var(--control-height); }
   .btn-sm { min-height: 36px; }
   .icon-ghost-btn, .grants-archive-del { width: 44px; height: 44px; }
-  .radio-row label, .check-label, .members-radio-label, .store-bill-paid-toggle { min-height: var(--control-height); }
+  .radio-row label, .members-radio-label, .store-bill-paid-toggle { min-height: var(--control-height); }
   .form-grid, .form-grid--2 { grid-template-columns: 1fr; gap: var(--space-3); }
   .field-inline { max-width: none; }
 
@@ -2818,7 +2659,7 @@ label.target-edit-name { display: block; }
   .metric-card, .grants-archive-stat { padding: var(--space-3); }
   .metric-value, .grants-archive-stat-value, #grants-screen .grants-archive-stat-value { font-size: var(--fs-lg); }
   .grants-archive-stat { flex-direction: column; align-items: flex-start; }
-  .gifts-grid, .expenses-cats-grid, .takanon-main-grid, .grants-giving-grid, .grants-payments-grid, .exp-charts-row, .dashboard-main-grid { grid-template-columns: minmax(0, 1fr); }
+  .gifts-grid, .expenses-cats-grid, .takanon-main-grid, .grants-giving-grid, .exp-charts-row, .dashboard-main-grid { grid-template-columns: minmax(0, 1fr); }
   .card-panel, .dashboard-panel, .report-box { min-width: 0; max-width: 100%; }
   .grants-archive-head-actions { flex-wrap: wrap; }
   .grants-archive-add-form { grid-template-columns: minmax(0, 1fr); }
@@ -2943,8 +2784,7 @@ label.target-edit-name { display: block; }
   #btn-back-to-search, .profile-actions, .profile-footer, .row-menu, .ui-dialog { display: none !important; }
 
   /* רשימות מלאות: בלי תיבות גלילה שחותכות שורות */
-  .table-container, .table-sticky, .grants-recipients-table, .grants-actual-payments-table, .grants-products-table,
-  .profile-donations .table-container, .dashboard-drill-table-wrap {
+  .table-container, .table-sticky, .grants-recipients-table, .profile-donations .table-container, .dashboard-drill-table-wrap {
     max-height: none !important; overflow: visible !important; border-radius: 0 !important;
   }
   .data-table th, .data-table td, .table-sticky thead th { position: static !important; box-shadow: none !important; }
@@ -2967,7 +2807,7 @@ label.target-edit-name { display: block; }
   /* לוח בקרה: כותרת בהירה, מדדים בשלוש עמודות, פאנלים אחד מתחת לשני */
   .dashboard-hero-panel { background: none !important; color: var(--black) !important; border: 1px solid var(--border-strong) !important; box-shadow: none !important; min-height: 0 !important; padding: var(--space-2) var(--space-3) !important; display: block !important; }
   .dashboard-hero-copy h1 { color: var(--black) !important; font-size: var(--fs-xl) !important; }
-  .dashboard-hero-copy p, .dashboard-eyebrow { display: none !important; }
+  .dashboard-hero-copy p { display: none !important; }
   .dashboard-kpi-grid { grid-template-columns: repeat(3, 1fr) !important; }
   .dashboard-main-grid { display: block !important; }
   .dashboard-main-grid > .dashboard-panel { margin-bottom: var(--space-3); }
@@ -2978,7 +2818,7 @@ label.target-edit-name { display: block; }
   .takanon-hero-sub { color: var(--text-secondary) !important; }
 
   /* מענקים: פאנלים אחד מתחת לשני */
-  .grants-giving-grid, .grants-payments-grid { display: block !important; }
+  .grants-giving-grid { display: block !important; }
   .grants-giving-grid > .card-panel { margin-bottom: var(--space-3); }
   #grants-screen #grants-archive-package { column-count: 2 !important; }
   .grants-archive-stats { grid-template-columns: repeat(3, 1fr) !important; }

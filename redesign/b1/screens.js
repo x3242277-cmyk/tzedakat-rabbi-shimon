@@ -96,7 +96,6 @@
   }
 
   /* ---------- מענקים ---------- */
-  function billTone(st) { return st === 'שולם' ? 'good' : st === 'ממתין לתשלום' ? 'warn' : 'idle'; }
   function pkgDraft() {
     return D.grantsX.package.map(function (p) {
       return { store: p.store, discount: p.discount || '', items: p.items.map(function (it) { return { name: it.name, qty: it.qty || 1, storePrice: it.storePrice != null ? it.storePrice : (it.qty ? it.value / it.qty : it.value), orgPrice: it.orgPrice != null ? it.orgPrice : 0 }; }) };
@@ -557,6 +556,7 @@
       '<p class="scr-note">' + X.counts.slice(3).map(function (c) { return esc(c[0]) + ': <b>' + num(c[1]) + '</b>'; }).join(' · ') + '</p>' +
       '<div class="sform-f"><button type="button" class="btn btn-k" data-scr="' + (live ? 'sync' : 'demo:הנתונים סונכרנו (הדגמה)') + '">' + 'סנכרון עכשיו' + g('chev2') + '</button>' +
       '<button type="button" class="btn btn-o" data-scr="' + (live ? 'bk-export' : 'demo:קובץ הגיבוי מוכן להורדה (הדגמה)') + '">ייצוא גיבוי</button>' +
+      '<button type="button" class="btn btn-o" data-scr="' + (live ? 'bk-yearly' : 'demo:קובץ הסיכום מוכן להורדה (הדגמה)') + '">סיכום בחורים לפי שנים</button>' +
       '<button type="button" class="btn btn-o" data-scr="' + (live ? 'bk-import' : 'demo:ייבוא גיבוי זמין למנהל בלבד (הדגמה)') + '">ייבוא גיבוי</button></div></div>';
   }
   function setUsers() {
@@ -606,7 +606,7 @@
       hero: function () { var gr = D.grants; return { slot: 'maanakim', sub: 'חבילת החתן, מי קיבל אותה, והתשלומים לחנויות.', stamp: [['מענקי חתנים', 'קמפיין ' + S.year, 'עזרת חתנים'], String(gr.grooms), 'חתנים'],
         cta: '<button type="button" class="btn btn-k" data-scr="form:groom">הוספת חתן' + g('chev2') + '</button><button type="button" class="lnk" data-go="payments"><span>לתשלומים לחנויות</span>' + g('chev') + '</button>' }; },
       body: function () {
-        var st = SC.grants, gr = D.grants;
+        var gr = D.grants;
         return factsH([[D.grantsX.recipients.length, 'חתנים השנה', 'קיבלו חבילת חתן'], ['₪' + num(gr.packageValue), 'שווי חבילה', 'ביגוד, נעליים, מצעים וכלי בית'], ['₪' + num(gr.cost), 'עלות המענקים', gr.stores.length + ' חנויות בהסדר']]) +
           '<div class="scr-bar"><span class="scr-sp"></span>' +
           selH('שנה', (D.grantsX.years.indexOf(D.grantsX.year) < 0 ? [D.grantsX.year] : []).concat(D.grantsX.years).map(function (y) { return [y, 'שנה: ' + y]; }), D.grantsX.year, 'gyear', true) +
@@ -952,6 +952,7 @@
       // הגדרות
       if (a === 'cat-del') { hdo('removeCategory', D.settingsX.categories[+v]); return; }
       if (a === 'bk-export') { hdo('exportBackup'); return; }
+      if (a === 'bk-yearly') { hdo('exportYearlySummary'); return; }
       if (a === 'bk-import') { hdo('importBackup'); return; }
       if (a === 'perm-save') { hu = D.settingsX.users[+v]; if (hu) hdo('saveUserPerms', hu.id, [0, 1, 2, 3, 4].map(function (pi) { var c = $('input[data-scrtog="perm:' + v + ':' + pi + '"]', id('scr')); return !!(c && c.checked); })); return; }
       if (a === 'psum-save') {

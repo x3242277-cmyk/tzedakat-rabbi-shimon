@@ -8,6 +8,9 @@ const STORAGE_KEYS = {
   GRANTS_ARCHIVE: "ezer_hatanim_grants_archive"
 };
 
+// סדר השנים העבריות שהמערכת מכירה (מהישנה לחדשה). המספר העברי של שנה נגזר ממקומה כאן: 5775 + מקום
+const HEBREW_YEARS_ORDER = ['תשע"ה', 'תשע"ו', 'תשע"ז', 'תשע"ח', 'תשע"ט', 'תש"פ', 'תשפ"א', 'תשפ"ב', 'תשפ"ג', 'תשפ"ד', 'תשפ"ה', 'תשפ"ו', 'תשפ"ז', 'תשפ"ח', 'תשפ"ט', 'תש"צ'];
+
 const DEFAULT_EXPENSE_CATEGORIES = ["הדפסות", "כנסים", "סעודות", "מתנות", "תפעול", "שונות"];
 
 const DEFAULT_SETTINGS = {
@@ -121,14 +124,6 @@ function debounce(func, wait) {
     clearTimeout(timeout);
     timeout = setTimeout(() => func.apply(this, args), wait);
   };
-}
-
-// פונקציה חכמה לחילוץ מספרים מטקסט וסכימתם
-function sumNumbersFromString(str) {
-    if (!str) return 0;
-    const nums = String(str).match(/-?\d+(\.\d+)?/g);
-    if (!nums) return 0;
-    return nums.reduce((sum, num) => sum + parseFloat(num), 0);
 }
 
 // פונקציית עזר לחילוץ ה-ID מתוך שורת החיפוש החכם (Datalist)
@@ -2021,11 +2016,10 @@ function getPurimGroupNames() {
 }
 
 function getPurimSumsYearsWindow() {
-  const allPossibleYears = ['תשע"ה', 'תשע"ו', 'תשע"ז', 'תשע"ח', 'תשע"ט', 'תש"פ', 'תשפ"א', 'תשפ"ב', 'תשפ"ג', 'תשפ"ד', 'תשפ"ה', 'תשפ"ו', 'תשפ"ז', 'תשפ"ח', 'תשפ"ט', 'תש"צ'];
   const campaignYear = getCampaignYear();
-  let idx = allPossibleYears.indexOf(campaignYear);
-  if (idx === -1) idx = allPossibleYears.indexOf('תשפ"ו');
-  return allPossibleYears.slice(Math.max(0, idx - 3), idx + 1);
+  let idx = HEBREW_YEARS_ORDER.indexOf(campaignYear);
+  if (idx === -1) idx = HEBREW_YEARS_ORDER.indexOf('תשפ"ו');
+  return HEBREW_YEARS_ORDER.slice(Math.max(0, idx - 3), idx + 1);
 }
 
 function renderPurimSumsSettings() {
@@ -2152,6 +2146,12 @@ function populateExpenseCategorySelect(extraCategory = null) {
 }
 
 // ===== תקינות נתונים =====
+// הפקדות שאין להן כרטיס בחור (למשל אחרי מחיקת בחור). הן נספרות בסך הגבייה אבל לא בחשבון של אף בחור
+function getOrphanDonations() {
+  const memberIds = new Set((state.members || []).map(m => String(m.id).trim()));
+  return (state.donations || []).filter(d => !memberIds.has(String(d.memberId).trim()));
+}
+
 function renderDataHealth() {
   const el = document.getElementById("data-health-list");
   if (!el) return;
@@ -2167,7 +2167,8 @@ function renderDataHealth() {
     { type: "type", title: "בחורים ללא סוג מסגרת (פוגע בזכאות וביעדים)", count: noType.length, icon: "category", sev: "bad" },
     { type: "yeshiva", title: "בחורים ללא ישיבה", count: noYeshiva.length, icon: "school", sev: "warn" },
     { type: "phone", title: "בחורים ללא מספר טלפון", count: noPhone.length, icon: "phone", sev: "warn" },
-    { type: "dupes", title: "שמות כפולים אפשריים", count: dupes, icon: "content_copy", sev: "warn" }
+    { type: "dupes", title: "שמות כפולים אפשריים", count: dupes, icon: "content_copy", sev: "warn" },
+    { type: "orphans", title: "הפקדות ללא כרטיס בחור (נכללות בסך הגבייה, לא בחשבון בחור)", count: getOrphanDonations().length, icon: "link_off", sev: "bad" }
   ];
 
   el.innerHTML = rows.map(r => {
@@ -2189,6 +2190,7 @@ function getHealthAffected(type) {
   if (type === "type") return members.filter(m => !String(m.yeshivaType || "").trim());
   if (type === "yeshiva") return members.filter(m => !String(m.yeshiva || "").trim());
   if (type === "phone") return members.filter(m => !String(m.phone || "").trim());
+  if (type === "orphans") return getOrphanDonations();
   return [];
 }
 
@@ -2202,12 +2204,15 @@ window.openDataHealthDetail = function(type) {
     type: "תיקון: בחורים ללא סוג מסגרת",
     yeshiva: "תיקון: בחורים ללא ישיבה",
     phone: "תיקון: בחורים ללא מספר טלפון",
-    dupes: "שמות כפולים אפשריים"
+    dupes: "שמות כפולים אפשריים",
+    orphans: "הפקדות ללא כרטיס בחור"
   };
   if (titleEl) titleEl.textContent = titles[type] || "תיקון נתונים";
 
   if (type === "dupes") {
     body.innerHTML = renderDupesList();
+  } else if (type === "orphans") {
+    body.innerHTML = renderOrphansList();
   } else {
     const affected = getHealthAffected(type);
     if (affected.length === 0) {
@@ -2261,6 +2266,18 @@ function renderDupesList() {
         <div class="fix-name">${escapeHtml(m.yeshiva || "ללא ישיבה")} <span class="fix-sub">${escapeHtml(m.phone || "ללא טלפון")}</span></div>
         <button class="btn btn-secondary fix-save" ${uiAct("openMemberFromHealth", m.id)}>פתח פרופיל</button>
       </div>`).join("")}
+    </div>`).join("");
+}
+
+// פותחים את ההפקדה לעריכה: שם אפשר לבחור את הבחור הנכון, והחשבון שלו יתעדכן
+function renderOrphansList() {
+  const orphans = getOrphanDonations().sort((a, b) => compareDatesDesc(a.date, b.date));
+  if (!orphans.length) return `<div class="fix-done-note"><span class="material-icons-regular note-icon">task_alt</span>הכל תקין! לכל הפקדה יש בחור.</div>`;
+  const total = orphans.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+  return `<p class="fix-sub">${orphans.length} הפקדות על סך ${escapeHtml(formatCurrency(total))} שאין להן כרטיס בחור. הסכום נכלל בגבייה הכוללת אבל לא בחשבון של אף בחור.</p>` +
+    orphans.map(d => `<div class="fix-row">
+      <div class="fix-name">${escapeHtml(d.memberNameSnapshot || "ללא שם")} <span class="fix-sub">${escapeHtml(formatDateDisplay(d.date))} · ${escapeHtml(d.year || "")} · ${escapeHtml(formatCurrency(d.amount))}</span></div>
+      <button class="btn btn-secondary fix-save" ${uiAct("openDonationModal", null, d.id)}>שיוך לבחור</button>
     </div>`).join("");
 }
 
@@ -2589,7 +2606,6 @@ window.renderDashboard = function() {
   const totalDonations = sumArray(currentYearDonations, "amount");
   const totalPurim = getDashboardPurimTotal(currentYear);
   const totalCollected = totalDonations + totalPurim;
-  const totalExpenses = state.expenses.filter(e => e.year === currentYear).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
   const summaries = buildActiveMemberSummaries(currentYear);
   const totalRequired = summaries.reduce((sum, row) => sum + (Number(row.totalRequiredThisYear) || 0), 0);
   // חסר = סכום החוסרים של כל בחור בנפרד (מי ששילם יותר לא "מכסה" על מי שחסר לו)
@@ -2822,7 +2838,7 @@ function renderReportFinanceChart() {
 function getDashboardYearGrantCost(year, campaignYear) {
   const packageCost = getDashboardGrantPackageCost(year);
   if (year === campaignYear) {
-    const cost = getDashboardGrantCostForMonth(year, 11);
+    const cost = getDashboardExpectedGrantCost(year);
     const count = packageCost ? Math.round(cost / packageCost) : 0;
     return { cost, note: count ? `צפי לפי ${count} זכאים השנה` : "" };
   }
@@ -2995,26 +3011,11 @@ function getDashboardGrantPackageCost(year = getCampaignYear()) {
   return getGrantPackageTotal(getGrantPackageForYear(getGrantsArchive(), year));
 }
 
-function getDashboardGrantCostForMonth(currentYear, monthIndex) {
-  const packageCost = getDashboardGrantPackageCost(currentYear);
+// צפי עלות המענקים לשנה: זכאים (אותה הגדרה כמו isEligible בכל המערכת) כפול עלות החבילה
+function getDashboardExpectedGrantCost(year) {
+  const packageCost = getDashboardGrantPackageCost(year);
   if (!packageCost) return 0;
-
-  const summaries = buildActiveMemberSummaries(currentYear);
-  const eligibleCount = summaries.filter(member => {
-    const collectedUntilMonth = (state.donations || [])
-      .filter(d => d.year === currentYear && String(d.memberId).trim() === String(member.id).trim())
-      .reduce((sum, d) => {
-        const date = parseAppDate(d.date);
-        if (!date || date.getMonth() > monthIndex) return sum;
-        return sum + (Number(d.amount) || 0);
-      }, 0);
-    const target = Number(member.currentYearTarget) || 0;
-    const required = Number(member.totalRequiredThisYear) || 0;
-    const oldDebt = Number(member.totalDebtFromPast) || 0;
-    return target > 0 ? collectedUntilMonth >= required : (oldDebt === 0 || collectedUntilMonth >= oldDebt);
-  }).length;
-
-  return eligibleCount * packageCost;
+  return buildActiveMemberSummaries(year).filter(member => member.isEligible).length * packageCost;
 }
 
 function renderDashboardActivity(currentYear, summaries) {
@@ -3112,10 +3113,6 @@ function renderDashboardSegments(summaries) {
 function getDashboardSelectedYear() {
   const yearSelect = document.getElementById("dashboard-year-filter");
   return yearSelect ? (yearSelect.value || getCampaignYear()) : getCampaignYear();
-}
-
-function dashboardJsString(value) {
-  return String(value ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " ");
 }
 
 function getDashboardMemberLabel(member) {
@@ -3365,12 +3362,9 @@ window.openDashboardDrill = function(type, category = "") {
       .filter(e => e.year === year && (e.category || "שונות") === selectedCategory)
       .reduce((sum, e) => sum + (Number(e.amount) || 0), 0));
   } else if (type === "segment") {
-    summaries.forEach(row => {
-      row.yeshivaType = row.currentYearType || row.yeshivaType;
-      row.shiur = row.currentYearShiur || row.shiur;
-    });
     const segmentName = category || "ללא מסגרת";
     const items = summaries
+      .map(row => ({ ...row, yeshivaType: row.currentYearType || row.yeshivaType, shiur: row.currentYearShiur || row.shiur }))
       .filter(row => (row.yeshivaType || "ללא מסגרת") === segmentName)
       .sort((a, b) => {
         const aReached = (Number(a.currentYearTarget) || 0) > 0 && (Number(a.collectedThisYear) || 0) >= (Number(a.currentYearTarget) || 0);
@@ -3404,8 +3398,6 @@ function renderChart(selectedYear) {
   });
 
   const labels = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
-
-  const canvasCtx = ctx.getContext("2d");
 
   incomeChartInstance = new Chart(ctx, {
       type: "bar",
@@ -3797,10 +3789,9 @@ function renderDailyReport() {
     setText("report-total-income", formatCurrency(totalInc));
     setText("report-total-expense", formatCurrency(totalExp));
 
-    if (typeof renderChart === "function") renderChart(getCampaignYear());
+    if (state.activeScreen === "daily-report-screen") renderChart(getCampaignYear());
 }
 
-const HEBREW_YEARS_ORDER = ['תשע"ה', 'תשע"ו', 'תשע"ז', 'תשע"ח', 'תשע"ט', 'תש"פ', 'תשפ"א', 'תשפ"ב', 'תשפ"ג', 'תשפ"ד', 'תשפ"ה', 'תשפ"ו', 'תשפ"ז', 'תשפ"ח', 'תשפ"ט', 'תש"צ'];
 
 function populateExpensesYearFilter() {
   const sel = document.getElementById("expenses-year-filter");
@@ -3868,7 +3859,8 @@ function renderExpensesKpisAndCharts() {
   setText("exp-kpi-ratio", `${ratio}%`);
   setText("exp-kpi-ratio-hint", incomeThisYear > 0 ? `מכל ₪100 שנאספו (כולל פורים), ₪${ratio} הלכו להוצאות` : "אין הכנסות רשומות");
 
-  if (typeof Chart === "undefined") return;
+  // הגרפים נבנים רק כשהמסך מוצג (במסך מוסתר הם לא נמדדים נכון, ובכניסה למסך הם נבנים מחדש)
+  if (typeof Chart === "undefined" || state.activeScreen !== "expenses-summary-screen") return;
 
   // גרף דונאט קטגוריות
   const catCtx = document.getElementById("expenseCategoryChart");
@@ -3910,7 +3902,6 @@ function renderExpensesKpisAndCharts() {
       if (ia !== -1 && ib !== -1) return ia - ib;
       return a.localeCompare(b, "he");
     });
-    const canvasCtx = trendCtx.getContext("2d");
     expenseTrendChartInstance = new Chart(trendCtx, {
       type: "bar",
       data: {
@@ -4056,7 +4047,6 @@ window.toggleExpenseYears = function() {
 // הנתונים האמיתיים חיים ב-Supabase (טבלת grants_archive) ונטענים אחרי התחברות.
 // זהו רק שלד ברירת מחדל למקרה שהמסך נפתח לפני שהנתונים מהשרת נטענו.
 const GRANTS_ARCHIVE = {
-  perGroomValue: 8110.7,
   years: {},
   payments: [
     { year: "תשפ\"ד", store: "רויאל", date: "תשרי תשפ\"ד", description: "תשלום בפועל לפי כרטיסיית תשלום לרויאל", method: "מזומן", amount: 39835.95 },
@@ -4121,17 +4111,23 @@ function getGrantPackageForYear(archive, year) {
   return Array.isArray(yearData.package) ? yearData.package : (archive.package || []);
 }
 
-// עלות בפועל לארגון (אחרי הנחה) - סכום שדה value לכל שורה (כבר מוכפל בכמות)
-function getGrantPackageTotal(packageGroups) {
-  return (packageGroups || []).reduce((sum, group) => {
-    return sum + (group.items || []).reduce((inner, item) => inner + (Number(item.value) || 0), 0);
-  }, 0);
-}
-
 // כמות של פריט בחבילה: כמות 0 היא באמת 0 (פריט שלא ניתן); רק כמות חסרה נחשבת 1
 function pkgQty(item) {
   const q = item ? item.qty : undefined;
   return (q === undefined || q === null || q === "") ? 1 : (Number(q) || 0);
+}
+
+// עלות שורה לארגון (אחרי הנחה, כבר מוכפלת בכמות): שדה value, ואם חסר - עלות ליחידה × כמות.
+// אותה נוסחה משמשת גם לעלות הכוללת וגם לחלוקה לפי חנות, כדי שהסכומים תמיד יתאימו
+function pkgItemCost(item) {
+  return item.value != null ? Number(item.value) || 0 : (Number(item.orgPrice) || 0) * pkgQty(item);
+}
+
+// עלות בפועל לארגון לחתן אחד (אחרי הנחה)
+function getGrantPackageTotal(packageGroups) {
+  return (packageGroups || []).reduce((sum, group) => {
+    return sum + (group.items || []).reduce((inner, item) => inner + pkgItemCost(item), 0);
+  }, 0);
 }
 
 // שווי אמיתי לחתן (מחיר מלא בחנות, לפני הנחה) - זה המספר שצריך להיות מודגש בעיני הצדקה
@@ -4139,13 +4135,6 @@ function getGrantPackageRetailTotal(packageGroups) {
   return (packageGroups || []).reduce((sum, group) => {
     return sum + (group.items || []).reduce((inner, item) => inner + (Number(item.storePrice) || 0) * pkgQty(item), 0);
   }, 0);
-}
-
-function getGrantPerGroomValue(archive, year) {
-  const yearData = archive.years && archive.years[year] ? archive.years[year] : {};
-  const explicit = Number(yearData.perGroomValue || archive.perGroomValue || 0);
-  if (explicit > 0) return explicit;
-  return getGrantPackageTotal(getGrantPackageForYear(archive, year));
 }
 
 function getGrantPaymentsForYear(archive, year) {
@@ -4743,7 +4732,7 @@ function getStoreCostPerGroom(archive, year) {
   getGrantPackageForYear(archive, year).forEach(group => {
     const store = String(group.store || "").trim();
     if (!store) return;
-    const cost = (group.items || []).reduce((sum, it) => sum + (it.value != null ? Number(it.value) || 0 : (Number(it.orgPrice) || 0) * pkgQty(it)), 0);
+    const cost = (group.items || []).reduce((sum, it) => sum + pkgItemCost(it), 0);
     map[store] = (map[store] || 0) + cost;
   });
   return map;
@@ -4751,7 +4740,6 @@ function getStoreCostPerGroom(archive, year) {
 
 // כמה חתנים קיבלו מענק בכל מחצית של השנה (לפי התאריך שלהם)
 function countGroomsByHalf(archive, year) {
-  const yearNum = hebrewYearLabelToNumber(year);
   const counts = { "א": 0, "ב": 0, none: 0 };
   ((archive.years[year] && archive.years[year].recipients) || []).forEach(r => {
     const d = parseAppDate(r.date);
@@ -5531,11 +5519,6 @@ function getHebrewDateParts(date) {
 // מחצית א' = ניסן עד אלול של אותה שנה, מחצית ב' = תשרי עד אדר של השנה שאחריה.
 // לדוגמה, במענקי תשפ"ה: סיוון תשפ"ה הוא מחצית א', וחשוון תשפ"ו הוא מחצית ב'.
 const GRANT_SUMMER_MONTHS = ["Nisan", "Iyar", "Sivan", "Tamuz", "Av", "Elul"];
-function getHalfForDate(date) {
-  const p = getHebrewDateParts(date);
-  if (!p) return null;
-  return GRANT_SUMMER_MONTHS.includes(p.month) ? "א" : "ב";
-}
 // המחצית של תאריך בתוך שנת מענקים מסוימת, או null אם התאריך בכלל לא בשנת המענקים הזאת
 function getGrantHalf(date, yearLabel) {
   const p = getHebrewDateParts(date);
@@ -5607,79 +5590,39 @@ function showToast(msg, type = "success") {
 }
 function generateId(prefix = "ID") { return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`; }
 
+// מסלול הלימודים לפי סדר: כל שלב מצביע על היעד שלו בהגדרות. מהמסלול מחשבים באיזה שלב היה בחור בשנה קודמת.
+const STUDY_PROGRESSION = [
+  { type: 'חיידר', shiur: '', targetKey: 'targetChaider' },
+  { type: 'ישיבה קטנה', shiur: 'א', targetKey: 'targetKtana' },
+  { type: 'ישיבה קטנה', shiur: 'ב', targetKey: 'targetKtana' },
+  { type: 'ישיבה קטנה', shiur: 'ג', targetKey: 'targetKtana' },
+  { type: 'ישיבה גדולה', shiur: 'א', targetKey: 'targetGedola' },
+  { type: 'ישיבה גדולה', shiur: 'ב', targetKey: 'targetGedola' },
+  { type: 'ישיבה גדולה', shiur: 'ג', targetKey: 'targetGedola' },
+  ...['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'].map(shiur => ({ type: 'קיבוץ', shiur, targetKey: 'targetKibbutz' }))
+];
+const KIBBUTZ_STAGE_START = 7;
+const TARGET_KEY_BY_TYPE = { 'חיידר': 'targetChaider', 'ישיבה קטנה': 'targetKtana', 'ישיבה גדולה': 'targetGedola', 'קיבוץ': 'targetKibbutz' };
+
 function getHistoricalStatus(currentType, currentShiur, currentYearStr, targetYearStr, settings) {
-    const hebrewYears = ['תשע"ה', 'תשע"ו', 'תשע"ז', 'תשע"ח', 'תשע"ט', 'תש"פ', 'תשפ"א', 'תשפ"ב', 'תשפ"ג', 'תשפ"ד', 'תשפ"ה', 'תשפ"ו', 'תשפ"ז', 'תשפ"ח', 'תשפ"ט', 'תש"צ'];
-    
-    const progression = [
-        { type: 'חיידר', shiur: '', targetKey: 'chaider' },
-        { type: 'ישיבה קטנה', shiur: 'א', targetKey: 'ktana' },
-        { type: 'ישיבה קטנה', shiur: 'ב', targetKey: 'ktana' },
-        { type: 'ישיבה קטנה', shiur: 'ג', targetKey: 'ktana' },
-        { type: 'ישיבה גדולה', shiur: 'א', targetKey: 'gedola'},
-        { type: 'ישיבה גדולה', shiur: 'ב', targetKey: 'gedola'},
-        { type: 'ישיבה גדולה', shiur: 'ג', targetKey: 'gedola'},
-        { type: 'קיבוץ', shiur: 'א', targetKey: 'kibbutz' },
-        { type: 'קיבוץ', shiur: 'ב', targetKey: 'kibbutz' },
-        { type: 'קיבוץ', shiur: 'ג', targetKey: 'kibbutz' },
-        { type: 'קיבוץ', shiur: 'ד', targetKey: 'kibbutz' },
-        { type: 'קיבוץ', shiur: 'ה', targetKey: 'kibbutz' },
-        { type: 'קיבוץ', shiur: 'ו', targetKey: 'kibbutz' },
-        { type: 'קיבוץ', shiur: 'ז', targetKey: 'kibbutz' },
-        { type: 'קיבוץ', shiur: 'ח', targetKey: 'kibbutz' },
-        { type: 'קיבוץ', shiur: 'ט', targetKey: 'kibbutz' }
-    ];
+  const settingTarget = key => Number(settings[key]) || 0;
+  const currIdx = HEBREW_YEARS_ORDER.indexOf(currentYearStr);
+  const targetIdx = HEBREW_YEARS_ORDER.indexOf(targetYearStr);
 
-    let currIdx = hebrewYears.indexOf(currentYearStr);
-    let targetIdx = hebrewYears.indexOf(targetYearStr);
+  // שנה שלא ברשימה (למשל "כללי"): נשארים באותה מסגרת
+  if (currIdx === -1 || targetIdx === -1) {
+    const key = TARGET_KEY_BY_TYPE[currentType];
+    return { type: currentType, shiur: currentShiur, target: key ? settingTarget(key) : 0 };
+  }
 
-    let targetKtana = Number(settings.targetKtana) || 0;
-    let targetGedola = Number(settings.targetGedola) || 0;
-    let targetChaider = Number(settings.targetChaider) || 0;
-    let targetKibbutz = Number(settings.targetKibbutz) || 0;
+  let stageIdx = 0;
+  if (currentType === 'ישיבה קטנה') stageIdx = currentShiur === 'א' ? 1 : currentShiur === 'ב' ? 2 : 3;
+  else if (currentType === 'ישיבה גדולה') stageIdx = currentShiur === 'א' ? 4 : currentShiur === 'ב' ? 5 : 6;
+  else if (currentType === 'קיבוץ') stageIdx = KIBBUTZ_STAGE_START + Math.max(0, STUDY_PROGRESSION.slice(KIBBUTZ_STAGE_START).findIndex(st => st.shiur === currentShiur));
 
-    if (currIdx === -1 || targetIdx === -1) {
-        let t = 0;
-        if (currentType === 'חיידר') t = targetChaider;
-        if (currentType === 'ישיבה קטנה') t = targetKtana;
-        if (currentType === 'ישיבה גדולה') t = targetGedola;
-        if (currentType === 'קיבוץ') t = targetKibbutz;
-        return { type: currentType, shiur: currentShiur, target: t };
-    }
-
-    let diff = currIdx - targetIdx; 
-
-    let stageIdx = 0;
-    if (currentType === 'חיידר') stageIdx = 0;
-    else if (currentType === 'ישיבה קטנה') {
-        if (currentShiur === 'א') stageIdx = 1;
-        else if (currentShiur === 'ב') stageIdx = 2;
-        else stageIdx = 3; 
-    }
-    else if (currentType === 'ישיבה גדולה') {
-        if (currentShiur === 'א') stageIdx = 4;
-        else if (currentShiur === 'ב') stageIdx = 5;
-        else stageIdx = 6; 
-    }
-    else if (currentType === 'קיבוץ') {
-        const kibbutzShiurim = ['א','ב','ג','ד','ה','ו','ז','ח','ט'];
-        let sIdx = kibbutzShiurim.indexOf(currentShiur);
-        if (sIdx === -1) sIdx = 0; 
-        stageIdx = 7 + sIdx; 
-    }
-
-    let histStageIdx = stageIdx - diff;
-    if (histStageIdx < 0) histStageIdx = 0; 
-    if (histStageIdx > 15) histStageIdx = 15; 
-
-    let histStage = progression[histStageIdx];
-
-    let target = 0;
-    if (histStage.targetKey === 'ktana') target = targetKtana;
-    if (histStage.targetKey === 'gedola') target = targetGedola;
-    if (histStage.targetKey === 'chaider') target = targetChaider;
-    if (histStage.targetKey === 'kibbutz') target = targetKibbutz;
-
-    return { type: histStage.type, shiur: histStage.shiur, target: target };
+  const histStageIdx = Math.min(STUDY_PROGRESSION.length - 1, Math.max(0, stageIdx - (currIdx - targetIdx)));
+  const stage = STUDY_PROGRESSION[histStageIdx];
+  return { type: stage.type, shiur: stage.shiur, target: settingTarget(stage.targetKey) };
 }
 
 // שנה שבה הארגון מוסיף לבחור סכום שווה למה שהביא עד היעד: ישיבה קטנה (כל השיעורים) וישיבה גדולה א'-ב'. בישי"ג ג' אין תוספת.
@@ -5702,19 +5645,36 @@ function buildMemberSummaries(selectedYear = getCampaignYear()) {
   const campaignYear = getCampaignYear();
   const settings = state.settings || {};
   const hebrewYearsForSort = HEBREW_YEARS_ORDER;
+  const targetTiyul = Number(settings.targetTiyul) || 0;
+  const targetShay = Number(settings.targetShayTotal) || 0;
+  const gift1On = settings.gift1Enabled !== false;
+  const gift2On = settings.gift2Enabled !== false;
+  const penaltyStartIdx = hebrewYearsForSort.indexOf('תשפ"ד');
+
+  // הפקדות לפי בחור, במעבר אחד (במקום לסרוק את כל ההפקדות לכל בחור)
+  const donationsByMember = new Map();
+  (state.donations || []).forEach(d => {
+    const key = String(d.memberId).trim();
+    const list = donationsByMember.get(key);
+    if (list) list.push(d); else donationsByMember.set(key, [d]);
+  });
+
+  // מסלול הלימודים של בחור בשנה נתונה תלוי רק במסגרת ובשיעור: מחשבים פעם אחת לכל צירוף
+  const statusCache = new Map();
+  const statusFor = (member, year) => {
+    const key = `${member.yeshivaType}|${member.shiur}|${year}`;
+    let st = statusCache.get(key);
+    if (!st) { st = getHistoricalStatus(member.yeshivaType, member.shiur, campaignYear, year, settings); statusCache.set(key, st); }
+    return st;
+  };
 
   return (state.members || []).map(member => {
-    const memberDonations = (state.donations || []).filter(d => String(d.memberId).trim() === String(member.id).trim());
+    const memberDonations = donationsByMember.get(String(member.id).trim()) || [];
     const collectedThisYear = memberDonations.filter(d => d.year === currentYear).reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
     const collectedAmount = memberDonations.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
-    const currentStatusInfo = getHistoricalStatus(member.yeshivaType, member.shiur, campaignYear, currentYear, settings);
+    const currentStatusInfo = statusFor(member, currentYear);
     const currentYearTarget = currentStatusInfo.target;
-
-    const targetTiyul = Number(settings.targetTiyul) || 0;
-    const targetShay = Number(settings.targetShayTotal) || 0;
-    const gift1On = settings.gift1Enabled !== false;
-    const gift2On = settings.gift2Enabled !== false;
 
     // ===== בניית מפת שנים =====
     const yearlyDataMap = {};
@@ -5727,7 +5687,7 @@ function buildMemberSummaries(selectedYear = getCampaignYear()) {
     memberDonations.forEach(d => {
       const y = String(d.year);
       if (!yearlyDataMap[y]) {
-        const hi = getHistoricalStatus(member.yeshivaType, member.shiur, campaignYear, y, settings);
+        const hi = statusFor(member, y);
         yearlyDataMap[y] = { year: y, target: hi.target, collected: 0, historicalType: hi.type, historicalShiur: hi.shiur, debtIn: 0, debtOut: 0, requiredTotal: hi.target };
       }
       if (y !== currentYear) yearlyDataMap[y].collected += (Number(d.amount) || 0);
@@ -5741,7 +5701,7 @@ function buildMemberSummaries(selectedYear = getCampaignYear()) {
       for (let i = minIdx; i <= maxIdx; i++) {
         const y = hebrewYearsForSort[i];
         if (y && !yearlyDataMap[y]) {
-          const hi = getHistoricalStatus(member.yeshivaType, member.shiur, campaignYear, y, settings);
+          const hi = statusFor(member, y);
           yearlyDataMap[y] = { year: y, target: hi.target, collected: 0, historicalType: hi.type, historicalShiur: hi.shiur, debtIn: 0, debtOut: 0, requiredTotal: hi.target };
         }
       }
@@ -5752,9 +5712,6 @@ function buildMemberSummaries(selectedYear = getCampaignYear()) {
     const pastYears = Object.keys(yearlyDataMap)
       .filter(y => y !== currentYear && hebrewYearsForSort.indexOf(y) < currentYearIdx)
       .sort((a, b) => hebrewYearsForSort.indexOf(a) - hebrewYearsForSort.indexOf(b));
-
-    const penaltyStartYear = 'תשפ"ד';
-    const penaltyStartIdx = hebrewYearsForSort.indexOf(penaltyStartYear);
 
     // מחיקת קנס: אחוז מהקנס (החלק הכפול של החוב, לא החוסר עצמו) שנכנס לשנה מסוימת.
     // נשמר בהגדרות: debtWaivers[מזהה בחור][שנה] = אחוז

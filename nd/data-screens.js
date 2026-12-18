@@ -513,6 +513,7 @@
   }
   function buildSettings() {
     var S = appState(), members = arr(S.members).filter(function (m) { return m && typeof m === 'object'; });
+    function orphanDonations() { try { return typeof getOrphanDonations === 'function' ? getOrphanDonations().length : 0; } catch (e) { return 0; } }
     function blank(field) { return members.filter(function (m) { return !str(m[field]).trim(); }).length; }
     var nameCounts = map0(), dupes = 0;
     members.forEach(function (m) {
@@ -538,7 +539,8 @@
         healthRow('yeshiva', 'בחורים ללא ישיבה', 'לא ייכנסו לדירוג הישיבות', blank('yeshiva'), 'warn'),
         healthRow('phone', 'בחורים ללא מספר טלפון', 'אי אפשר ליצור איתם קשר', blank('phone'), 'warn'),
         healthRow('dupes', 'שמות כפולים אפשריים', 'אותו שם פרטי ומשפחה', dupes, 'warn'),
-        healthRow('spell', 'ישיבות שנכתבות בכמה צורות', 'אותה ישיבה בכתיבים שונים', spellingGroups(members), 'warn')
+        healthRow('spell', 'ישיבות שנכתבות בכמה צורות', 'אותה ישיבה בכתיבים שונים', spellingGroups(members), 'warn'),
+        healthRow('orphans', 'הפקדות ללא כרטיס בחור', 'נכללות בסך הגבייה אך לא בחשבון של אף בחור', orphanDonations(), 'bad')
       ],
       counts: [['בחורים', members.length], ['הפקדות', arr(S.donations).length], ['הוצאות', arr(S.expenses).length], ['כתובות פורים', arr(S.purimAddresses).length], ['מקבלי מענק', recipients]],
       lastSync: lastSync(),
@@ -556,7 +558,8 @@
         healthRow('yeshiva', 'בחורים ללא ישיבה', 'לא ייכנסו לדירוג הישיבות', 0, 'warn'),
         healthRow('phone', 'בחורים ללא מספר טלפון', 'אי אפשר ליצור איתם קשר', 0, 'warn'),
         healthRow('dupes', 'שמות כפולים אפשריים', 'אותו שם פרטי ומשפחה', 0, 'warn'),
-        healthRow('spell', 'ישיבות שנכתבות בכמה צורות', 'אותה ישיבה בכתיבים שונים', 0, 'warn')
+        healthRow('spell', 'ישיבות שנכתבות בכמה צורות', 'אותה ישיבה בכתיבים שונים', 0, 'warn'),
+        healthRow('orphans', 'הפקדות ללא כרטיס בחור', 'נכללות בסך הגבייה אך לא בחשבון של אף בחור', 0, 'bad')
       ],
       counts: [['בחורים', 0], ['הפקדות', 0], ['הוצאות', 0], ['כתובות פורים', 0], ['מקבלי מענק', 0]],
       lastSync: 'טרם סונכרן', users: [], perms: PERMS.map(function (f) { return f[1]; }), audit: [], loadAudit: loadAudit

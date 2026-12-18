@@ -29,7 +29,7 @@
   var SET_TAB = { targets: 'targets', cats: 'categories', health: 'health', backup: 'backup', users: 'users', purim: 'purim-sums', audit: 'audit' };
   var TYPE_OLD = { 'ישי״ג': 'ישיבה גדולה', 'ישי״ק': 'ישיבה קטנה', 'קיבוץ': 'קיבוץ', 'חיידר': 'חיידר' };
 
-  var ui = null, mounted = false, classic = false, pending = false, inGo = false;
+  var ui = null, mounted = false, classic = false, pending = false, pendingTimer = null, inGo = false;
   var year = null, grantsYear = null, capture = null;
   var orig = {}, decorators = [], dead = false;
 
@@ -129,6 +129,7 @@
     try { if (orig.renderAll) orig.renderAll(); } catch (e2) {}
   }
   function sync() {
+    if (pending) { clearTimeout(pendingTimer); pending = false; }   // סנכרון שכבר מתוזמן יהיה כפול: מסנכרנים עכשיו פעם אחת
     if (dead || !loggedIn() || classic) return false;
     var d = build();
     if (!d) { if (!mounted) fallback('הנתונים לא נבנו'); return false; }
@@ -144,7 +145,7 @@
   function schedule() {
     if (pending) return;
     pending = true;
-    setTimeout(function () { pending = false; try { sync(); } catch (e) { try { console.error('nd sync', e); } catch (e2) {} } }, 0);
+    pendingTimer = setTimeout(function () { pending = false; try { sync(); } catch (e) { try { console.error('nd sync', e); } catch (e2) {} } }, 0);
   }
 
   /* ---------- עטיפות של המנוע הקיים ---------- */
