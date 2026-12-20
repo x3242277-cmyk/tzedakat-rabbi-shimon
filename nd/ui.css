@@ -1688,6 +1688,11 @@ img{max-width:100%}
 .tz-b1 .lg-tot .lg-bal b{font-size:19px}
 .tz-b1 .lg-none{margin:6px 12px 4px;font-size:15px}
 .tz-b1 .sheet-f .le-del,.tz-b1 .sheet-f .m-del{margin-inline-start:auto;color:var(--bad-ink);box-shadow:inset 0 0 0 1.5px var(--bad-ink)}
+.tz-b1 .sheet-f .m-conf{display:none;align-items:center;flex-wrap:wrap;gap:10px 12px;flex:1}
+.tz-b1 .sheet-f .m-conf b{font-size:16px;font-weight:800;margin-inline-end:auto}
+.tz-b1 .sheet-f.is-conf>:not(.m-conf){display:none}
+.tz-b1 .sheet-f.is-conf .m-conf{display:flex}
+.tz-b1 .sheet-f .m-conf .m-del{margin-inline-start:0}
 @media (max-width:860px){
   .tz-b1 .lg-h{display:none}
   .tz-b1 .lg-r{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 8px}

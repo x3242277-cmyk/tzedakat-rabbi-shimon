@@ -1503,7 +1503,7 @@ window.TZ_BODY="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-h
         '<div class="fld" id="' + P + 'm-shiur-f"' + (type === 'חיידר' ? ' hidden' : '') + '><label for="' + P + 'm-shiur">שיעור</label><div class="uin">' + optH('m-shiur', shiurList(D.frames[type], m.shiur), shiurOpt(shiurList(D.frames[type], m.shiur), m.shiur)) + '</div></div>' +
         '<div class="fld"><span class="lb">מצב משפחתי</span>' + segH('m-status', ['רווק', 'נשוי'], m.married ? 'נשוי' : 'רווק') + '</div>' +
         fldH('כתובת', inH('m-addr', m.address || (!HOST() && m.city ? 'רחוב הדוגמה 6, ' + m.city : ''), 'placeholder="רחוב ומספר, עיר"'), 'w2', 'm-addr') + fldH('הערות', inH('m-note', m.notes || '', 'placeholder="לא חובה"'), 'w2', 'm-note') +
-        '<p class="err fld w2" id="' + P + 'ferr" role="alert"></p></div></div>' + foot(arg ? 'שמירת השינויים' : 'הוספת הבחור', arg && m.id != null && (!HOST() || (D.can && D.can.admin)) ? '<button type="button" class="btn btn-o m-del" data-scr="member-del:' + esc(m.id) + '">מחיקת הבחור</button>' : '') + '</form>';
+        '<p class="err fld w2" id="' + P + 'ferr" role="alert"></p></div></div>' + foot(arg ? 'שמירת השינויים' : 'הוספת הבחור', arg && m.id != null && (!HOST() || (D.can && D.can.admin)) ? '<button type="button" class="btn btn-o m-del" data-scr="member-ask">מחיקת הבחור</button><div class="m-conf" role="alertdialog" aria-label="אישור מחיקה"><b>למחוק את ' + esc(m.full || 'הבחור') + '?</b><button type="button" class="btn btn-o m-del" data-scr="member-del:' + esc(m.id) + '">כן, למחוק</button><button type="button" class="btn" data-scr="member-noask">לא, להשאיר</button></div>' : '') + '</form>';
     } else if (kind === 'expense') {
       h = '<form data-form="expense" novalidate><div class="sheet-s">' + X + '<h2 class="fh"><span class="lt">הוצאות הקמפיין</span>רישום הוצאה</h2><div class="dform">' +
         fldH('תאריך', inH('e-date', D.settings.todayLabel, 'inputmode="numeric" dir="ltr" style="text-align:right"') + g('calendar'), '', 'e-date') + fldH('שייך לשנת', optH('e-year', years, years[0]), '', 'e-year') +
@@ -1744,6 +1744,7 @@ window.TZ_BODY="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-h
   function scrAct(raw, el) {
     var i = raw.indexOf(':'), a = i < 0 ? raw : raw.slice(0, i), v = i < 0 ? '' : raw.slice(i + 1), X, st;
     if (a === 'say') { toast(esc(v), 'check'); return; }
+    if (a === 'member-ask' || a === 'member-noask') { var mf = $('.sheet-f', id('fsheet')); if (mf) mf.classList.toggle('is-conf', a === 'member-ask'); if (a === 'member-ask') { var yb = $('.m-conf .m-del', id('fsheet')); if (yb) try { yb.focus(); } catch (e) {} } return; }
     if (HOST()) {
       st = SC.grants; X = D.grantsX;
       var pv = v.split(':'), hb, hg, hu;
