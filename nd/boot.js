@@ -256,6 +256,16 @@
       if (res.ok) sync();
       return res;
     },
+    // מחיקת בחור (למנהל בלבד): אותה מחיקה של המסך הקודם, כולל "בטל פעולה" והרישום ביומן הפעולות
+    deleteMember: function (id) {
+      var st = appState(), before = (st.members || []).length, res;
+      if (!fn('isAdminUser') || !window.isAdminUser()) return { ok: false, error: 'רק מנהל יכול למחוק בחור' };
+      if (!fn('deleteMemberRow')) return { ok: false, error: 'המחיקה לא זמינה כרגע' };
+      res = run(function () { window.deleteMemberRow(id); });
+      if (res.ok && (appState().members || []).length >= before) res = { ok: false, error: 'הבחור לא נמחק. אפשר לנסות שוב' };
+      if (res.ok) sync();
+      return res;
+    },
     // מחיקת אחוז מהקנס של בחור (לא מהחוב עצמו), לשנה מסוימת. pct=0 מבטל את המחיקה. נשמר בהגדרות, בלי לדרוס שינויים של משתמש אחר
     setDebtWaiver: function (o) {
       if (!canEdit()) return { ok: false, error: 'אין לך הרשאת עריכה' };

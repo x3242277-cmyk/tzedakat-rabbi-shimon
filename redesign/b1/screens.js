@@ -656,7 +656,7 @@
   function formHTML(kind, arg) {
     var years = yearOpts(), h = '', m, b, cats = D.settingsX.categories.length ? D.settingsX.categories : ['שונות'];
     var X = '<button type="button" class="x" data-close aria-label="סגירה">' + g('close') + '</button>';
-    function foot(label) { return '<div class="sheet-f"><button type="submit" class="btn">' + label + g('chev2') + '</button><button type="button" class="btn btn-o" data-close>ביטול</button></div>'; }
+    function foot(label, extra) { return '<div class="sheet-f"><button type="submit" class="btn">' + label + g('chev2') + '</button><button type="button" class="btn btn-o" data-close>ביטול</button>' + (extra || '') + '</div>'; }
     if (kind === 'member') {
       m = arg || {};
       var type = D.frames[m.type] ? m.type : (HOST() ? 'ישי״ק' : 'ישי״ג');
@@ -667,7 +667,7 @@
         '<div class="fld" id="' + P + 'm-shiur-f"' + (type === 'חיידר' ? ' hidden' : '') + '><label for="' + P + 'm-shiur">שיעור</label><div class="uin">' + optH('m-shiur', shiurList(D.frames[type], m.shiur), shiurOpt(shiurList(D.frames[type], m.shiur), m.shiur)) + '</div></div>' +
         '<div class="fld"><span class="lb">מצב משפחתי</span>' + segH('m-status', ['רווק', 'נשוי'], m.married ? 'נשוי' : 'רווק') + '</div>' +
         fldH('כתובת', inH('m-addr', m.address || (!HOST() && m.city ? 'רחוב הדוגמה 6, ' + m.city : ''), 'placeholder="רחוב ומספר, עיר"'), 'w2', 'm-addr') + fldH('הערות', inH('m-note', m.notes || '', 'placeholder="לא חובה"'), 'w2', 'm-note') +
-        '<p class="err fld w2" id="' + P + 'ferr" role="alert"></p></div></div>' + foot(arg ? 'שמירת השינויים' : 'הוספת הבחור') + '</form>';
+        '<p class="err fld w2" id="' + P + 'ferr" role="alert"></p></div></div>' + foot(arg ? 'שמירת השינויים' : 'הוספת הבחור', arg && m.id != null && (!HOST() || (D.can && D.can.admin)) ? '<button type="button" class="btn btn-o m-del" data-scr="member-del:' + esc(m.id) + '">מחיקת הבחור</button>' : '') + '</form>';
     } else if (kind === 'expense') {
       h = '<form data-form="expense" novalidate><div class="sheet-s">' + X + '<h2 class="fh"><span class="lt">הוצאות הקמפיין</span>רישום הוצאה</h2><div class="dform">' +
         fldH('תאריך', inH('e-date', D.settings.todayLabel, 'inputmode="numeric" dir="ltr" style="text-align:right"') + g('calendar'), '', 'e-date') + fldH('שייך לשנת', optH('e-year', years, years[0]), '', 'e-year') +
@@ -927,6 +927,7 @@
       if (a === 'lb') { hg = ledgerYears()[+pv[0]]; hb = hg && ((hg.halves || {})[pv[1]] || [])[+pv[2]]; if (hb) hdo('openBill', hb.legacy ? { legacyId: hb.id, year: hg.year } : { id: hb.id, year: hg.year }); return; }
       if (a === 'll') { hg = ledgerYears()[+pv[0]]; hb = hg && (hg.loose || [])[+pv[1]]; if (hb) hdo('openBill', { legacyId: hb.id, year: hg.year }); return; }
       if (a === 'le-del') { if (hdo('removeLedgerEntry', v)) closeAll(); return; }
+      if (a === 'member-del') { if (hdo('deleteMember', v)) closeAll(); return; }
       if (a === 'legacy') { hb = (X.legacy || [])[+v]; if (hb) hdo('openBill', { legacyId: hb.id }); return; }
       if (a === 'pkg-edit') {
         if (!has('savePackage')) { HOST().classic('grants'); return; }
@@ -964,6 +965,7 @@
     if (a === 'form') { openForm(v); return; }
     if (a === 'credit-back') { FORM.step = 1; openForm('credit'); return; }
     if (a === 'gview') { SC.grants.editPkg = false; if (v === 'pay') { go('payments'); return; } SC.grants.view = 'give'; if (S.soon !== 'grants') go('grants'); else scrDraw(); return; }
+    if (a === 'member-del') { st = M.map(function (x) { return String(x.id); }).indexOf(v); if (st > -1) M.splice(st, 1); if (S.member === v) S.member = null; closeAll(); toast('הבחור נמחק (הדגמה)', 'check'); renderList(false); if (S.view === 'soon') scrDraw(); return; }
     if (a === 'le-new') { X = v.split(':'); openForm('ledger', { kind: X[0], store: X.slice(1).join(':') }); return; }
     if (a === 'le') { st = ledgerData().manual.filter(function (m) { return String(m.id) === v; })[0]; if (st) openForm('ledger', { kind: st.kind, store: st.store, e: st }); return; }
     if (a === 'le-del') { X = ledgerData().manual; st = X.map(function (m) { return String(m.id); }).indexOf(v); if (st > -1) X.splice(st, 1); closeAll(); toast('השורה נמחקה', 'check'); scrDraw(); return; }
