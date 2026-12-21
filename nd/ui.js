@@ -37,6 +37,7 @@ window.TZ_BODY="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-h
     down: '<path d="M6 9l6 6 6-6"/>',
     up: '<path d="M6 15l6-6 6 6"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12a2 2 0 002 1.8h5.2a2 2 0 002-1.8l.9-12M10 11v6M14 11v6"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     checkc: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16 9.6"/>',
     user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-4 4-5.6 7.5-5.6s6.3 1.6 7.5 5.6"/>',
@@ -1503,7 +1504,7 @@ window.TZ_BODY="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-h
         '<div class="fld" id="' + P + 'm-shiur-f"' + (type === 'חיידר' ? ' hidden' : '') + '><label for="' + P + 'm-shiur">שיעור</label><div class="uin">' + optH('m-shiur', shiurList(D.frames[type], m.shiur), shiurOpt(shiurList(D.frames[type], m.shiur), m.shiur)) + '</div></div>' +
         '<div class="fld"><span class="lb">מצב משפחתי</span>' + segH('m-status', ['רווק', 'נשוי'], m.married ? 'נשוי' : 'רווק') + '</div>' +
         fldH('כתובת', inH('m-addr', m.address || (!HOST() && m.city ? 'רחוב הדוגמה 6, ' + m.city : ''), 'placeholder="רחוב ומספר, עיר"'), 'w2', 'm-addr') + fldH('הערות', inH('m-note', m.notes || '', 'placeholder="לא חובה"'), 'w2', 'm-note') +
-        '<p class="err fld w2" id="' + P + 'ferr" role="alert"></p></div></div>' + foot(arg ? 'שמירת השינויים' : 'הוספת הבחור', arg && m.id != null && (!HOST() || (D.can && D.can.admin)) ? '<button type="button" class="btn btn-o m-del" data-scr="member-ask">מחיקת הבחור</button><div class="m-conf" role="alertdialog" aria-label="אישור מחיקה"><b>למחוק את ' + esc(m.full || 'הבחור') + '?</b><button type="button" class="btn btn-o m-del" data-scr="member-del:' + esc(m.id) + '">כן, למחוק</button><button type="button" class="btn" data-scr="member-noask">לא, להשאיר</button></div>' : '') + '</form>';
+        '<p class="err fld w2" id="' + P + 'ferr" role="alert"></p></div></div>' + foot(arg ? 'שמירת השינויים' : 'הוספת הבחור', arg && m.id != null && (!HOST() || (D.can && D.can.admin)) ? '<button type="button" class="btn btn-o m-del" data-scr="member-ask" aria-label="מחיקת הבחור">' + g('trash') + 'מחיקת הבחור</button><div class="m-conf" role="alertdialog" aria-label="אישור מחיקה"><b>למחוק את ' + esc(m.full || 'הבחור') + '?</b><button type="button" class="btn btn-o m-del" data-scr="member-del:' + esc(m.id) + '">' + g('trash') + 'כן, למחוק</button><button type="button" class="btn" data-scr="member-noask">לא, להשאיר</button></div>' : '') + '</form>';
     } else if (kind === 'expense') {
       h = '<form data-form="expense" novalidate><div class="sheet-s">' + X + '<h2 class="fh"><span class="lt">הוצאות הקמפיין</span>רישום הוצאה</h2><div class="dform">' +
         fldH('תאריך', inH('e-date', D.settings.todayLabel, 'inputmode="numeric" dir="ltr" style="text-align:right"') + g('calendar'), '', 'e-date') + fldH('שייך לשנת', optH('e-year', years, years[0]), '', 'e-year') +
